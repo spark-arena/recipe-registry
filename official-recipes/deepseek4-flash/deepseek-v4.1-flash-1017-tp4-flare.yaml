@@ -1,0 +1,46 @@
+# Requires the Flare plugin: sparkrun plugins add https://github.com/spark-arena/sparkrun-flare --enable
+# Four DGX Sparks (SM121), one rank per host, with working RoCE networking.
+# Prepared gb10 core: https://huggingface.co/local-inference-lab/DeepSeek-V4.1-Flash-1017-FLARE/tree/83d81800620ce1ad3a6b0dbf0b091276f348726d
+# Each host downloads only its rank's signed file closure into the configured HF model cache.
+# Unreachable peers receive only missing files through the head, without a full head-side copy.
+# First use prompts to trust the verified publisher/fingerprint and accept the model license.
+# Accepted keys are remembered for future runs; unattended first use requires explicit publisher overrides.
+recipe_version: "2"
+min_sparkrun_version: "0.4.4"
+runtime: flare
+model: local-inference-lab/DeepSeek-V4.1-Flash-1017-FLARE
+model_revision: 83d81800620ce1ad3a6b0dbf0b091276f348726d
+min_nodes: 4
+max_nodes: 4
+
+flare:
+  download:
+    publisher_namespace: local-inference-lab
+    publisher_fingerprint: 937c0143f6856d3ee8ad164f62e3d804bd825d7a8750d0accb9a5849f703a8c1
+    timeout: 14400
+
+metadata:
+  base_model: deepseek-ai/DeepSeek-V4.1-Flash-1017
+  base_model_revision: 08c8657f02291e11b6f6b63e0e16014f8e748518
+  max_model_len: 1048576
+  # Signed core 881849d5418fe36ee47581acbdf640e9513d7f5428d1e2375fa6823c3b90ba47:
+  # max fixed DEVICE allocation 80,243,326,976 B/rank * TP4 / 2^30.
+  # Includes fixed buffers; excludes mapped-host allocations and dynamic caches.
+  model_vram: 298.9296875
+  description: Published DeepSeek V4.1 Flash 1017 gb10 core, TP4 across four DGX Sparks; recipe GPU execution has not been validated.
+  quantization: mxfp4
+  native_apis: [chat_completions, responses, messages]
+
+defaults:
+  tensor_parallel: 4
+  host: 0.0.0.0
+  port: 8000
+  max_num_seqs: 32
+  memory_limit: "-6G"
+  mtp_draft_tokens: 7
+  mtp_adaptive_verification: true
+  mtp_adaptive_verification_alpha: 1.0
+  embedding_table_storage: disk
+  embedding_table_workers: 4
+  embedding_table_resident_scales: true
+  embedding_table_cache_size: 22GiB

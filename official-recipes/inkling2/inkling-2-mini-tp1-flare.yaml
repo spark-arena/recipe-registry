@@ -1,0 +1,30 @@
+# Requires the Flare plugin: sparkrun plugins add https://github.com/spark-arena/sparkrun-flare --enable
+# One NVIDIA DGX Spark (SM121); prepared core is about 18.52 GiB.
+# Prepared gb10 core: https://huggingface.co/local-inference-lab/Inkling-2-Mini-FLARE/tree/5be79544bb1a066220154bdeb8534fd5ffea9a40
+# Core files use the configured HF model cache; no Ignition compilation or weight preparation.
+# First use prompts to trust the verified publisher/fingerprint and accept the model license.
+# Accepted keys are remembered for future runs; unattended first use requires explicit publisher overrides.
+recipe_version: "2"
+min_sparkrun_version: "0.4.4"
+runtime: flare
+model: local-inference-lab/Inkling-2-Mini-FLARE
+model_revision: 5be79544bb1a066220154bdeb8534fd5ffea9a40
+max_nodes: 1
+
+flare:
+  download:
+    publisher_namespace: local-inference-lab
+    publisher_fingerprint: 937c0143f6856d3ee8ad164f62e3d804bd825d7a8750d0accb9a5849f703a8c1
+
+metadata:
+  description: Published Inkling 2 Mini gb10 core for one DGX Spark; recipe GPU execution has not been validated.
+  quantization: nvfp4
+  native_apis: [chat_completions, responses, messages]
+
+defaults:
+  tensor_parallel: 1
+  host: 0.0.0.0
+  port: 8000
+  max_num_seqs: 16
+  memory_limit: "-8G"
+  mtp_draft_tokens: 7
