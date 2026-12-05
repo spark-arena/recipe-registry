@@ -32,7 +32,7 @@ metadata:
   # Includes looped global target KV and BF16 draft KV. Sliding-window state is
   # included in the continuation budget above; prefix snapshots alias KV storage.
   kv_vram_per_token: 0.000019073486328125
-  description: Published Inkling 2 Mini gb10 core for one DGX Spark; recipe GPU execution has not been validated.
+  description: Published Inkling 2 Mini gb10 core for one DGX Spark.
   quantization: nvfp4
   native_apis: [chat_completions, responses, messages]
 

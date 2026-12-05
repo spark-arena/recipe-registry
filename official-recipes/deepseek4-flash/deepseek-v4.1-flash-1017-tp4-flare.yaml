@@ -27,7 +27,7 @@ metadata:
   # max fixed DEVICE allocation 80,243,326,976 B/rank * TP4 / 2^30.
   # Includes fixed buffers; excludes mapped-host allocations and dynamic caches.
   model_vram: 298.9296875
-  description: Published DeepSeek V4.1 Flash 1017 gb10 core, TP4 across four DGX Sparks; recipe GPU execution has not been validated.
+  description: Published DeepSeek V4.1 Flash 1017 gb10 core, TP4 across four DGX Sparks.
   quantization: mxfp4
   native_apis: [chat_completions, responses, messages]
 
