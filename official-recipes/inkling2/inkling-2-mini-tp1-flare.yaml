@@ -17,6 +17,21 @@ flare:
     publisher_fingerprint: 937c0143f6856d3ee8ad164f62e3d804bd825d7a8750d0accb9a5849f703a8c1
 
 metadata:
+  base_model: thinkingmachines/Inkling-2-Mini
+  base_model_revision: ed40e7da625f594fc9c4990f5f66be24873c22d7
+  max_model_len: 1048576
+  # Signed core 7f651b7ac1de4cd844a1a21d53388d46d55153dd1de104c63428ccc7e818e910:
+  # Fixed DEVICE allocations: 21,720,203,264 B (20.228515625 GiB).
+  # Add 129 continuation rows * 107,347,968 B for the defaults below:
+  # max_num_seqs 16 * (mtp_draft_tokens 7 + 1) + sentinel row 1.
+  # Conservative before sentinel alias savings; includes runtime buffers, not just weights.
+  # Recalculate this estimate if concurrency or speculative width changes.
+  model_vram: 33.1253662109375
+  kv_dtype: fp8
+  # Signed KV_PAGES allocations: 2,621,440 B / 128-token page / 2^30.
+  # Includes looped global target KV and BF16 draft KV. Sliding-window state is
+  # included in the continuation budget above; prefix snapshots alias KV storage.
+  kv_vram_per_token: 0.000019073486328125
   description: Published Inkling 2 Mini gb10 core for one DGX Spark; recipe GPU execution has not been validated.
   quantization: nvfp4
   native_apis: [chat_completions, responses, messages]
