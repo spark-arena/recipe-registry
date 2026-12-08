@@ -1,0 +1,51 @@
+# Requires the Flare plugin: sparkrun plugins add https://github.com/spark-arena/sparkrun-flare --enable
+# One NVIDIA DGX Spark (SM121); alpha-quality prepared runtime package.
+# Prepared gb10 core: https://huggingface.co/local-inference-lab/Qwen3.8-Flash-Next-FLARE/tree/df4a4faf92cd8afc0f9821ac3cbaafb2e2b122ca
+# Core files use the configured HF model cache; no Ignition compilation or weight preparation.
+# The 26.8 GiB n-gram embedding table stays on disk, with resident scales and a 2 GiB row cache.
+# First use prompts to trust the verified publisher/fingerprint and accept the model license.
+# Accepted keys are remembered for future runs; unattended first use requires explicit publisher overrides.
+recipe_version: "2"
+min_sparkrun_version: "0.4.4"
+runtime: flare
+model: local-inference-lab/Qwen3.8-Flash-Next-FLARE
+model_revision: df4a4faf92cd8afc0f9821ac3cbaafb2e2b122ca
+max_nodes: 1
+
+flare:
+  download:
+    publisher_namespace: local-inference-lab
+    publisher_fingerprint: 937c0143f6856d3ee8ad164f62e3d804bd825d7a8750d0accb9a5849f703a8c1
+
+metadata:
+  base_model: nvidia/Qwen3.8-Flash-Next-FP4-Local
+  base_model_revision: b9ce18a6887e18c089fdea8509a33e63429a3300
+  max_model_len: 262144
+  # Signed core 426341f12794e04767d65000bf72fbe609e5a2904eb17ad0d2101f718d91ae47:
+  # Fixed DEVICE allocations: 78,502,690,816 B (73.111328125 GiB).
+  # Add 65 continuation rows * 142,821,120 B for the defaults below:
+  # max_num_seqs 8 * (mtp_draft_tokens 7 + 1) + sentinel row 1.
+  # Conservative before sentinel alias savings; includes runtime buffers, not just weights.
+  # Excludes host embedding storage; recalculate if concurrency or speculative width changes.
+  model_vram: 81.7571427822113
+  kv_dtype: fp8
+  # Signed KV_PAGES allocations: 835,584 B / 64-token page / 2^30.
+  # Includes FP8 key/value caches and BF16 sparse-attention selector keys.
+  # Recurrent state is included in the continuation budget above.
+  kv_vram_per_token: 0.000012159347534179688
+  description: Published Qwen3.8 Flash Next gb10 core for one DGX Spark, NVFP4/MXFP8 with MTP.
+  quantization: nvfp4
+  native_apis: [chat_completions, responses, messages]
+
+defaults:
+  tensor_parallel: 1
+  host: 0.0.0.0
+  port: 8000
+  max_num_seqs: 8
+  memory_limit: "-8G"
+  mtp_draft_tokens: 7
+  mtp_adaptive_verification: true
+  embedding_table_storage: disk
+  embedding_table_workers: 4
+  embedding_table_resident_scales: true
+  embedding_table_cache_size: 2GiB
