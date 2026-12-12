@@ -1,0 +1,57 @@
+# Requires the Flare plugin: sparkrun plugins add https://github.com/spark-arena/sparkrun-flare --enable
+# Three DGX Sparks (SM121), one rank per host, with working RoCE networking.
+# Prepared gb10-tp3 core: https://huggingface.co/JMNI-Labs/DeepSeek-V4.1-Flash-1017-FLARE/tree/fb27a99dbddc0e9c695941fed5ff9eeabf624855
+# Each host downloads only its rank's signed file closure into the configured HF model cache.
+# First use prompts to trust the JMNI-Labs publisher/fingerprint and accept the model license.
+# Accepted keys are remembered for future runs; unattended first use requires explicit publisher overrides.
+# Uses the publisher's benchmarked -8GiB reserve; dedicated headless hosts may override memory_limit.
+recipe_version: "2"
+min_sparkrun_version: "0.4.4"
+runtime: flare
+model: JMNI-Labs/DeepSeek-V4.1-Flash-1017-FLARE
+model_revision: fb27a99dbddc0e9c695941fed5ff9eeabf624855
+min_nodes: 3
+max_nodes: 3
+
+flare:
+  download:
+    publisher_namespace: JMNI-Labs
+    publisher_fingerprint: db3c7645da6e0e04b4ca6dcc031286f476827d15d58b461d6db522f966f2d44d
+    timeout: 14400
+
+metadata:
+  base_model: deepseek-ai/DeepSeek-V4.1-Flash-1017
+  # Base revision reported in the model card; the core records a local checkpoint.
+  base_model_revision: 1bae0e1088993b9b82de08f59de5be5a34e42170
+  model_type: deepseek_v41
+  max_model_len: 1048576
+  # Signed core 1882f023a6f6218b421d43cd0e6e17251efaed405743e3a7f8a62b7ac3cf2d68:
+  # Max fixed DEVICE allocation: 104,859,697,152 B/rank (97.658203125 GiB).
+  # Add 97 continuation rows * 3,043,840 B/rank for the defaults below:
+  # max_num_seqs 16 * (mtp_draft_tokens 5 + 1) + sentinel row 1.
+  # Conservative before sentinel alias savings; multiply the per-rank total by TP3.
+  # Includes runtime buffers; excludes mapped-host allocations and host embedding storage.
+  # Recalculate if concurrency or speculative width changes.
+  model_vram: 293.7995352745056
+  kv_dtype: fp8
+  # Signed KV_PAGES allocations: 113,920 B / 128-token page / 2^30 per rank.
+  # Includes compressed MLA latent and index pages; replicated across TP ranks.
+  kv_vram_per_token: 0.0000008288770914077759
+  description: Experimental JMNI-Labs DeepSeek V4.1 Flash 1017 gb10-tp3 core across three DGX Sparks.
+  quantization: mxfp4
+  native_apis: [chat_completions, responses, messages]
+
+defaults:
+  tensor_parallel: 3
+  host: 0.0.0.0
+  port: 8000
+  max_num_seqs: 16
+  memory_limit: "-8GiB"
+  mtp_draft_tokens: 5
+  mtp_adaptive_verification: true
+  mtp_adaptive_verification_alpha: 0.75
+  embedding_table_storage: disk
+  embedding_table_workers: 4
+  embedding_table_resident_scales: true
+  embedding_table_cache_size: 1GiB
+  scheduler_checkpoint_extra_work_fraction: 0
