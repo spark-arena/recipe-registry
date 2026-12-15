@@ -1,0 +1,56 @@
+# Requires the Flare plugin: sparkrun plugins add https://github.com/spark-arena/sparkrun-flare --enable
+# Four DGX Sparks (SM121), one rank per host, with working RoCE networking.
+# Prepared gb10 core: https://huggingface.co/local-inference-lab/DeepSeek-V4.1-Flash-1214-FLARE/tree/d1623077f5e4a9fc52e47e0982617545183dcca8
+# Requires a serving image supporting Execution ABI 6 and RoCE Proxy ABI 15 (Flare v0.7.4+).
+# Each host downloads only its rank's signed file closure into the configured HF model cache.
+# Unreachable peers receive only missing files through the head, without a full head-side copy.
+# First use prompts to trust the verified publisher/fingerprint and accept the model license.
+# Accepted keys are remembered for future runs; unattended first use requires explicit publisher overrides.
+recipe_version: "2"
+min_sparkrun_version: "0.4.4"
+runtime: flare
+model: local-inference-lab/DeepSeek-V4.1-Flash-1214-FLARE
+model_revision: d1623077f5e4a9fc52e47e0982617545183dcca8
+min_nodes: 4
+max_nodes: 4
+
+flare:
+  download:
+    publisher_namespace: local-inference-lab
+    publisher_fingerprint: 937c0143f6856d3ee8ad164f62e3d804bd825d7a8750d0accb9a5849f703a8c1
+    timeout: 14400
+
+metadata:
+  base_model: deepseek-ai/DeepSeek-V4.1-Flash-1214
+  base_model_revision: 8108c1f477ea07125394e8be834696f6f9b13cfe
+  max_model_len: 1048576
+  # Signed core fff59fd1cbda03bb6203ee64bdcea3dfcd691c78539497d22315f6f012316f20:
+  # Fixed DEVICE allocations: 79,796,633,600 B/rank (74.31640625 GiB).
+  # Add 257 continuation rows * 3,043,840 B/rank for the defaults below:
+  # max_num_seqs 32 * (mtp_draft_tokens 7 + 1) + sentinel row 1.
+  # Conservative before sentinel alias savings; excludes mapped-host allocations
+  # and dynamic caches. Recalculate if concurrency or speculative width changes.
+  model_vram: 300.17979621887207
+  # Signed KV_PAGES allocations: 113,920 B / 128-token page / 2^30.
+  kv_vram_per_token: 0.0000008288770914077759
+  description: Published DeepSeek V4.1 Flash 1214 gb10 core, TP4 across four DGX Sparks.
+  quantization: mxfp4
+  native_apis: [chat_completions, responses, messages]
+
+defaults:
+  tensor_parallel: 4
+  host: 0.0.0.0
+  port: 8000
+  max_num_seqs: 32
+  # Publisher-recommended memory profile: 16 GiB Engram row cache and 10G reserve.
+  memory_limit: "-10G"
+  kv_cache_limit: memory
+  scheduler_policy: balanced
+  mtp_draft_tokens: 7
+  mtp_adaptive_verification: true
+  mtp_max_verification_token_budget: 256
+  mtp_adaptive_verification_alpha: 1.0
+  embedding_table_storage: disk
+  embedding_table_workers: 4
+  embedding_table_resident_scales: true
+  embedding_table_cache_size: 16GiB
