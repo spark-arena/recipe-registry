@@ -1,0 +1,30 @@
+# Three DGX Sparks with RoCE. Both TP sizes use the same signed Spark Arena core.
+include: deepseek-v4.1-flash-1214-tp4-flare
+min_nodes: 3
+max_nodes: 3
+
+flare:
+  # Use the published TP3 deployment. Local TP3 capture needs an additional memory patch.
+  prepare: null
+
+metadata:
+  # Fixed GPU allocations plus 97 state rows per rank for 16 requests and five draft tokens.
+  model_vram: 291.526097775
+  description: "DeepSeek V4.1 Flash 1214 on three DGX Sparks with 16 concurrent requests, 6,144-token prefill, 1M context, vision and adaptive DSpark."
+
+defaults:
+  tensor_parallel: 3
+  max_num_seqs: 16
+  memory_limit: "-8GiB"
+  kv_cache_limit: memory
+  scheduler_policy: balanced
+  scheduler_checkpoint_extra_work_fraction: 0
+  mtp_draft_tokens: 5
+  mtp_adaptive_verification: true
+  mtp_max_verification_token_budget: 64
+  mtp_adaptive_verification_alpha: 0.75
+  embedding_table_storage: disk
+  embedding_table_cache_size: 1GiB
+
+readiness:
+  inference: true
