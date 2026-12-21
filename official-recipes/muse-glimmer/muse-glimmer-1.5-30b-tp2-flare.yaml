@@ -1,0 +1,37 @@
+# Requires the Flare plugin: sparkrun plugins add https://github.com/spark-arena/sparkrun-flare --enable
+# Two DGX Sparks with RoCE. TP1 includes this recipe; both use the same signed core.
+# Serving settings follow the published QUICKSTART; Flare v0.7.8 adds the required windowed image support.
+recipe_version: "2"
+min_sparkrun_version: "0.4.4"
+runtime: flare
+model: sparkarena/Muse-Glimmer-1.5-30B-NVFP4-DFlash2-Vision-1M-FLARE
+# Immutable commit of the gb10 branch; main contains documentation only.
+model_revision: 5012140c6e3441e71d73e46e8ea8046e4651f3d8
+min_nodes: 2
+max_nodes: 2
+
+flare:
+  download:
+    publisher_namespace: sparkarena
+    publisher_fingerprint: 4fbe91b9cfd72842226cacc65bf577f5dd8d5381361cccb8a296cdbbb1715ce2
+
+metadata:
+  base_model: meta-models/Muse-Glimmer-1.5-30B-NVFP4
+  base_model_revision: 10be8b0abc62ea899ac715f7d9ad29517b203604
+  max_model_len: 1048576
+  # Catalog DEVICE allocations plus a conservative 65 continuation rows per rank (4 * 16 + sentinel).
+  model_vram: 31.64453125
+  # Sum of both ranks' KV_PAGES bytes, divided by 128 tokens/page and 2^30.
+  kv_vram_per_token: 0.00001239776611328125
+  quantization: nvfp4
+  description: "Muse Glimmer 1.5 30B on two DGX Sparks: DFlash2, vision, 1M context and four concurrent requests."
+  native_apis: [chat_completions, responses, messages]
+
+defaults:
+  tensor_parallel: 2
+  served_model_name: sparkarena/Muse-Glimmer-1.5-30B-NVFP4-DFlash2-Vision-1M-FLARE
+  memory_limit: 64G
+  kv_cache_limit: 4194304
+  prefix_cache_memory: 0G
+  prefix_cache_disk: /cache/runtime/prefix-tp2
+  prefix_cache_disk_limit: 4G
