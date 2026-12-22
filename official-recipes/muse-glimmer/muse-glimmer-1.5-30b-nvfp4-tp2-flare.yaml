@@ -38,9 +38,6 @@ defaults:
   prefix_cache_disk: /cache/runtime/glimmer-tp2
   prefix_cache_disk_limit: "4G"
 
-runtime_cache:
-  enabled: true
-
 readiness:
   port_timeout_s: 2400
   health_timeout_s: 2400

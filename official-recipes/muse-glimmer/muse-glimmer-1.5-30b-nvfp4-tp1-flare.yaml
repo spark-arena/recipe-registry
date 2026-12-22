@@ -1,0 +1,19 @@
+# One DGX Spark; shares the signed core, publisher and serving settings with TP2.
+include: muse-glimmer-1.5-30b-nvfp4-tp2-flare
+min_nodes: 1
+max_nodes: 1
+
+flare:
+  download:
+    deployment: gb10-tp1
+
+metadata:
+  # 24,207,425,536 fixed device bytes plus 36 state rows of 104,857,600 bytes.
+  # Inspection-plan estimate before dynamic cache growth, as in the TP2 recipe.
+  model_vram: 26.060546875
+  description: "Muse Glimmer 1.5 30B NVFP4 on one DGX Spark with DFlash2, 1M context, four active requests, four image slots and 8192-token prefill."
+
+defaults:
+  tensor_parallel: 1
+  memory_limit: "96G"
+  prefix_cache_disk: /cache/runtime/glimmer-tp1
