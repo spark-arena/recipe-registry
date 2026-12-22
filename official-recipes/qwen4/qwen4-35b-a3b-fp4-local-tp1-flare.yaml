@@ -1,0 +1,17 @@
+# One DGX Spark; shares the signed catalog and serving settings with TP2.
+include: qwen4-35b-a3b-fp4-local-tp2-flare
+min_nodes: 1
+max_nodes: 1
+
+flare:
+  download:
+    deployment: gb10-tp1
+
+metadata:
+  # Fixed DEVICE allocations + 65 continuation rows, excluding host embedding tables.
+  model_vram: 26.758375883102417
+  kv_vram_per_token: 0.000010132789611816406
+  description: NVIDIA Qwen4 35B A3B FP4 Local on one DGX Spark, with vision, MTP and 1M context.
+
+defaults:
+  tensor_parallel: 1

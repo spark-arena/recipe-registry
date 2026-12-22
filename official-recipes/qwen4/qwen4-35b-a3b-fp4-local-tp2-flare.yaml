@@ -1,0 +1,35 @@
+# Requires the Flare plugin: sparkrun plugins add https://github.com/spark-arena/sparkrun-flare --enable
+# Two DGX Sparks with RoCE; selects the resident TP2 deployment from NVIDIA's gb10 catalog.
+recipe_version: "2"
+min_sparkrun_version: "0.4.4"
+runtime: flare
+model: nvidia/Qwen4-35B-A3B-FP4-Local
+model_revision: 3f8e116fcb5c90c9cf38cd3888b7da020d387dc6
+min_nodes: 2
+max_nodes: 2
+
+flare:
+  download:
+    deployment: gb10-tp2-cluster
+    publisher_namespace: nvidia
+    publisher_fingerprint: 52e4c188fa5bb630f1b78711d416b7ea2ad91fdbc8f6f10abf873682e2e58fa6
+
+metadata:
+  base_model: Qwen/Qwen4-35B-A3B
+  base_model_revision: 849378c8db0d4537b7c6731738147378729d8920
+  max_model_len: 1048576
+  # Fixed DEVICE allocations + 65 continuation rows per rank, summed across both ranks.
+  # Eight requests with seven MTP drafts; excludes host embedding-table storage.
+  model_vram: 31.580899715423584
+  kv_dtype: fp8
+  # Both ranks' KV planes, including BF16 selector keys, per 64-token page / 2^30.
+  kv_vram_per_token: 0.000010728836059570312
+  quantization: nvfp4
+  description: NVIDIA Qwen4 35B A3B FP4 Local on two DGX Sparks, with vision, MTP and 1M context.
+  native_apis: [chat_completions, responses, messages]
+
+defaults:
+  tensor_parallel: 2
+  max_num_seqs: 8
+  memory_limit: "-8G"
+  kv_cache_limit: memory
