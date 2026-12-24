@@ -32,12 +32,7 @@ metadata:
 
 defaults:
   tensor_parallel: 2
-  max_num_seqs: 64
-  # Shared across active requests, with up to 1,048,576 tokens per request.
-  kv_cache_limit: 4194304
   served_model_name: Muse-Glimmer-1.5-30B-NVFP4
-  memory_limit: "64G"
-  prefix_cache_memory: "0G"
   prefix_cache_disk: /cache/runtime/glimmer-tp2
   prefix_cache_disk_limit: "4G"
 
