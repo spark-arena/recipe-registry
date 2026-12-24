@@ -12,7 +12,7 @@ max_nodes: 2
 flare:
   download:
     repository: sparkarena/Muse-Glimmer-1.5-30B-NVFP4-DFlash2-Vision-1M-FLARE
-    revision: 3d399d3d526b0ea5287e71e3142bf598ad87c2f3
+    revision: 34b62058302b424364882e4d2fb05ac7ad94646e
     deployment: gb10-tp2-cluster
     publisher_namespace: sparkarena
     publisher_fingerprint: 4fbe91b9cfd72842226cacc65bf577f5dd8d5381361cccb8a296cdbbb1715ce2
@@ -22,19 +22,17 @@ metadata:
   base_model_revision: 10be8b0abc62ea899ac715f7d9ad29517b203604
   max_model_len: 1048576
   # Both ranks combined, from the TP2 inspection plan before dynamic cache growth.
-  # 28,496,101,376 fixed device bytes plus 36 state rows of 104,857,600 bytes.
-  model_vram: 30.0546875
+  # 28,730,982,400 fixed device bytes plus 576 state rows of 104,857,600 bytes.
+  model_vram: 83.0078125
   # Each 128-token KV page uses 851,968 bytes on each of the two ranks.
   kv_vram_per_token: 0.00001239776611328125
-  description: "Muse Glimmer 1.5 30B NVFP4 on two DGX Sparks with DFlash2, 1M context, four active requests, four image slots and 8192-token prefill."
+  description: "Muse Glimmer 1.5 30B NVFP4 on two DGX Sparks with DFlash2, 1M context, 64 active requests, four image slots and 8192-token prefill."
   quantization: nvfp4
   native_apis: [chat_completions, responses, messages]
 
 defaults:
   tensor_parallel: 2
   served_model_name: Muse-Glimmer-1.5-30B-NVFP4
-  memory_limit: "64G"
-  prefix_cache_memory: "0G"
   prefix_cache_disk: /cache/runtime/glimmer-tp2
   prefix_cache_disk_limit: "4G"
 

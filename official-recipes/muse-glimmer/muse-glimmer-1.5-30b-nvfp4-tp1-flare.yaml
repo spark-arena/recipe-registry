@@ -15,5 +15,4 @@ metadata:
 
 defaults:
   tensor_parallel: 1
-  memory_limit: "96G"
   prefix_cache_disk: /cache/runtime/glimmer-tp1
