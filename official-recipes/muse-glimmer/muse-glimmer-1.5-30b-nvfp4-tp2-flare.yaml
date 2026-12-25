@@ -10,6 +10,9 @@ min_nodes: 2
 max_nodes: 2
 
 flare:
+  build:
+    # Hyperflare v0.7.8, shared with the TP1 recipe.
+    git_revision: 4c89a8c92da7b4f54bf927141b76bcf8487c9c3d
   download:
     repository: sparkarena/Muse-Glimmer-1.5-30B-NVFP4-DFlash2-Vision-1M-FLARE
     revision: 34b62058302b424364882e4d2fb05ac7ad94646e
